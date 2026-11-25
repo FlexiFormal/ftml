@@ -329,6 +329,12 @@ dict! { ulo = "http://mathhub.info/ulo":
     retake_exam = "retake-exam", <: exam @ "A document that represents an exam";
     homework <: document @ "A document that represents a homework sheet";
     quiz <: document @ "A document that represents a quiz problem set";
+    article <: document @ "A document representing an article";
+    fragment <: document @ "A document representing a reusable fragment; e.g. a definition or a remark";
+    document_section <: document @ "A document containing a reusable section";
+    book <: document @ "A document representing a multi-section book";
+    course_notes <: document @ "A document representing the script/notes of some course";
+
 
     has_date = "has-date", : ::owl::DatatypeProperty;
     has_course = "has-course", : ::owl::DatatypeProperty;
@@ -364,6 +370,7 @@ dict! { ulo = "http://mathhub.info/ulo":
     morphism <: logical @ "A semantically meaningful block of declarations that map \
         map declarations in the domain to expressions over the containing module";
     variable <: logical @ "A local variable with optional type and definiens";
+    sequence_variable <: variable @ "A local sequence variable with optional type and definiens";
     notation <: logical @ "A way of representing (an application of) a symbol\
         for parsing or presentation.";
     function <: logical @ "Functions that construct objects, possibly from other \
@@ -416,6 +423,8 @@ dict! { ulo = "http://mathhub.info/ulo":
     imports : ::owl::ObjectProperty,::owl::TransitiveProperty (logical -> logical) << crossrefs
         @ "This theory is an extension of this other theory, in that every expression \
         over the latter is a valid expression over this";
+    uses : ::owl::ObjectProperty,::owl::TransitiveProperty (physical -> logical) << crossrefs
+        @ "This physical object uses this theory";
 
     // -----------------------------------------------------------------------------
 
