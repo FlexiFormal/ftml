@@ -264,7 +264,14 @@ impl std::hash::Hash for BaseUri {
 impl PartialEq for BaseUri {
     #[inline]
     fn eq(&self, other: &Self) -> bool {
-        std::ptr::eq(self.0.as_ptr(), other.0.as_ptr())
+        #[cfg(feature = "interned")]
+        {
+            std::ptr::eq(self.0.as_ptr(), other.0.as_ptr())
+        }
+        #[cfg(not(feature = "interned"))]
+        {
+            self.0 == other.0
+        }
     }
 }
 impl Eq for BaseUri {}
