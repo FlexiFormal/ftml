@@ -1,6 +1,7 @@
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(untagged))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum SparqlResult {
     Boolean {
         head: SparqlResultsHead,
@@ -24,6 +25,7 @@ impl From<bool> for SparqlResult {
 
 #[derive(Debug, Clone, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct SparqlResultsHead {
     #[cfg_attr(feature = "serde", serde(default))]
     pub vars: Vec<String>,
@@ -45,6 +47,7 @@ impl From<&[crate::rdf_types::Variable]> for SparqlResultsHead {
 
 #[derive(Debug, Clone, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct SparqlResultBindings {
     pub bindings: Vec<rustc_hash::FxHashMap<String, SparqlResultTerm>>,
 }
@@ -80,6 +83,7 @@ impl SparqlResultBindings {
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(tag = "type"))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum SparqlResultTerm {
     #[cfg_attr(feature = "serde", serde(rename = "uri"))]
     Iri { value: String },
@@ -150,8 +154,12 @@ impl SparqlResultTerm {
 
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct SparqlResultTriple {
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub subject: SparqlResultTerm,
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub predicate: SparqlResultTerm,
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub object: SparqlResultTerm,
 }

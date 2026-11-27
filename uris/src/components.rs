@@ -182,7 +182,7 @@ mod utoipa_impl {
     impl DocumentUriParameters {
         /// #### Errors
         pub fn get(
-            self: Self,
+            self,
             get: impl FnOnce(&ArchiveId) -> Option<ArchiveUri>,
         ) -> Result<DocumentUri, super::ComponentError> {
             let Self {
@@ -201,9 +201,7 @@ mod utoipa_impl {
             if let Some(rp) = rp {
                 forbidden!(Document p,d,l);
                 return get(&a).map_or(Err(ComponentError::UnknownArchive(a)), |a| {
-                    DocumentUri::from_archive_relpath(a, &rp)
-                        .map(Into::into)
-                        .map_err(Into::into)
+                    DocumentUri::from_archive_relpath(a, &rp).map_err(Into::into)
                 });
             }
             let a = get(&a).ok_or(ComponentError::UnknownArchive(a))?;
@@ -246,7 +244,7 @@ mod utoipa_impl {
     impl ModuleUriParameters {
         /// #### Errors
         pub fn get(
-            self: Self,
+            self,
             get: impl FnOnce(&ArchiveId) -> Option<ArchiveUri>,
         ) -> Result<ModuleUri, super::ComponentError> {
             let Self { uri, a, p, m } = self;
@@ -293,7 +291,7 @@ mod utoipa_impl {
     impl SymbolUriParameters {
         /// #### Errors
         pub fn get(
-            self: Self,
+            self,
             get: impl FnOnce(&ArchiveId) -> Option<ArchiveUri>,
         ) -> Result<SymbolUri, super::ComponentError> {
             let Self { uri, a, p, m, s } = self;
@@ -353,8 +351,9 @@ mod utoipa_impl {
 
     impl LeafUriParameters {
         /// #### Errors
+        #[allow(clippy::many_single_char_names)]
         pub fn get(
-            self: Self,
+            self,
             get: impl FnOnce(&ArchiveId) -> Option<ArchiveUri>,
         ) -> Result<LeafUri, super::ComponentError> {
             let Self {
@@ -435,8 +434,9 @@ mod utoipa_impl {
 
     impl NarrativeUriParameters {
         /// #### Errors
+        #[allow(clippy::many_single_char_names)]
         pub fn get(
-            self: Self,
+            self,
             get: impl FnOnce(&ArchiveId) -> Option<ArchiveUri>,
         ) -> Result<NarrativeUri, super::ComponentError> {
             let Self {
@@ -474,7 +474,7 @@ mod utoipa_impl {
                 name: d,
             };
             Ok(if let Some(name) = e {
-                DocumentElementUri { document, name }.into()
+                DocumentElementUri { name, document }.into()
             } else {
                 document.into()
             })

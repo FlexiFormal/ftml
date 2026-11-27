@@ -11,6 +11,7 @@ workspace = true
 
 [features]
 serde= ["dep:serde"]
+utoipa = ["dep:utoipa"]
 
 [package.metadata.docs.rs]
 all-features = true
@@ -40,3 +41,5 @@ oxrdf = { workspace = true,features=["rdf-12"] }
 serde = {workspace = true,optional=true,features=["derive"]}
 rustc-hash.workspace = true
 urlencoding.workspace = true
+
+utoipa = {workspace = true,optional=true}
