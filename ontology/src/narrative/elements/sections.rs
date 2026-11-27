@@ -19,6 +19,7 @@ use crate::{
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Section {
     pub range: DocumentRange,
     pub uri: DocumentElementUri,
@@ -26,6 +27,7 @@ pub struct Section {
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
     pub title: Option<Box<str>>,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub children: Box<[DocumentElement]>,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
     pub source: SourceRange,
@@ -90,12 +92,14 @@ impl IsDocumentElement for Section {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Slide {
     pub range: DocumentRange,
     pub uri: DocumentElementUri,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
     pub title: Option<Box<str>>,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub children: Box<[DocumentElement]>,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
     pub source: SourceRange,
@@ -161,6 +165,7 @@ impl IsDocumentElement for Slide {
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
 #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(tag = "type"))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[repr(u8)]
 pub enum SectionLevel {
     #[default]

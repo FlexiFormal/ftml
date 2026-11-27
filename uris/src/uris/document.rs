@@ -20,7 +20,7 @@ static NO_DOCUMENT: std::sync::LazyLock<DocumentUri> = std::sync::LazyLock::new(
         .unwrap_unchecked()
 });
 
-/// A non-hierarchical name used for document.
+/// A non-hierarchical name used for document names.
 ///
 /// [`SimpleUriName`] represents a [`UriName`](crate::UriName) that can *not* contain forward slashes as
 /// separators. Names are interned for
@@ -38,6 +38,13 @@ static NO_DOCUMENT: std::sync::LazyLock<DocumentUri> = std::sync::LazyLock::new(
 ///
 /// assert!(SimpleUriName::from_str("math/algebra").is_err());
 /// ```
+#[cfg_attr(
+    feature = "utoipa",
+    derive(utoipa::ToSchema),
+    schema(
+        description = "A non-hierarchical name used for document names. May not contain slashes.",
+        value_type = String, examples("math","my-document","some_name"))
+)]
 #[allow(clippy::unsafe_derive_deserialize)]
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(
@@ -88,6 +95,7 @@ impl From<SimpleUriName> for UriName {
 /// `http://example.com?a=archive&p=path&m=module/name&d=doc&l=en`
 ///
 /// Unlike [`UriName`]s, document names are *not* hierarchical and can *not* contain forward slashes.
+/*
 ///
 /// # Examples
 ///
@@ -104,6 +112,7 @@ impl From<SimpleUriName> for UriName {
 /// let with_path = DocumentUri::from_str("http://example.com?a=math&p=textbooks&d=algebra&l=de").unwrap();
 /// assert_eq!(with_path.path().unwrap().as_ref(), "textbooks");
 /// ```
+*/
 #[allow(clippy::unsafe_derive_deserialize)]
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[cfg_attr(
@@ -126,6 +135,43 @@ pub struct DocumentUri {
 crate::ts!(DocumentUri);
 crate::debugdisplay!(DocumentUri);
 impl crate::sealed::Sealed for DocumentUri {}
+
+#[cfg(feature = "utoipa")]
+impl utoipa::ToSchema for DocumentUri {
+    fn name() -> std::borrow::Cow<'static, str> {
+        std::borrow::Cow::Borrowed("DocumentUri")
+    }
+    fn schemas(
+        _: &mut Vec<(
+            String,
+            utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>,
+        )>,
+    ) {
+    }
+}
+#[cfg(feature = "utoipa")]
+impl utoipa::__dev::ComposeSchema for DocumentUri {
+    fn compose(
+        _: Vec<utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>>,
+    ) -> utoipa::openapi::RefOr<utoipa::openapi::schema::Schema> {
+        utoipa::openapi::ObjectBuilder::new()
+            .schema_type(
+                utoipa::openapi::schema::SchemaType::new(
+                    utoipa::openapi::schema::Type::String,
+                ),
+            )
+            .description(
+                Some("A URI that identifies a specific document within an FTML archive; of the form [`BaseUri`](#ftml/models/BaseUri)`?a=`[`ArchiveId`](#ftml/models/ArchiveId)[`&p=`[`UriPath`](#ftml/models/UriPath)]`&d=`[`SimpleUriName`](#ftml/models/SimpleUriName)`&l=`[`Language`](#ftml/models/Language)"),
+            )
+            .examples([
+                ::serde_json::Value::String("http://mathhub.info?a=FTML/examples&d=fuzzyset&l=en".to_string()),
+                ::serde_json::Value::String("http://mathhub.info?a=FTML/math&p=sets&d=set&l=en".to_string()),
+                ::serde_json::Value::String("http://example.com?a=math&d=algebra&l=en".to_string()),
+                ::serde_json::Value::String("http://example.com?a=math&p=textbooks&d=algebra&l=de".to_string()),
+            ])
+            .into()
+    }
+}
 
 impl std::fmt::Display for DocumentUri {
     #[inline]

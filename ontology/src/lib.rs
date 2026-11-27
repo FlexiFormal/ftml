@@ -22,3 +22,12 @@ pub trait Ftml: __private::Sealed {
     fn triples(&self) -> impl IntoIterator<Item = ulo::rdf_types::Triple>;
     fn source_range(&self) -> SourceRange;
 }
+
+#[cfg(feature = "utoipa")]
+#[test]
+fn test_utoipa() {
+    let mut v = Vec::new();
+    <crate::narrative::documents::Document as utoipa::ToSchema>::schemas(&mut v);
+    <crate::domain::modules::Module as utoipa::ToSchema>::schemas(&mut v);
+    <crate::narrative::elements::Notation as utoipa::ToSchema>::schemas(&mut v);
+}

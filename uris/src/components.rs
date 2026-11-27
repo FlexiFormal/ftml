@@ -28,6 +28,462 @@ use crate::{
     errors::{SegmentParseError, UriParseError},
 };
 
+#[cfg(feature = "utoipa")]
+mod utoipa_impl {
+    use crate::{
+        ArchiveId, ArchiveUri, DocumentElementUri, DocumentUri, Language, LeafUri, ModuleUri,
+        NarrativeUri, PathUri, SimpleUriName, SymbolUri, Uri, UriComponentKind, UriName, UriPath,
+        components::ComponentError,
+    };
+
+    #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
+    #[cfg_attr(feature = "serde-lite", derive(serde_lite::Deserialize))]
+    #[derive(Clone, Hash, PartialEq, Eq, utoipa::ToSchema, utoipa::IntoParams)]
+    pub struct UriParameters {
+        /// The full URI
+        uri: Option<Uri>,
+        /// The file path of a document's source file relative to the containing archive's source directory
+        rp: Option<String>,
+        /// The ID of the containing archive
+        a: Option<ArchiveId>,
+        /// The relative path of the containing archive's subdirectory
+        p: Option<UriPath>,
+        /// The name of a module
+        m: Option<UriName>,
+        /// The name of a symbol
+        s: Option<UriName>,
+        /// The name of a document
+        d: Option<SimpleUriName>,
+        /// The language of a document
+        l: Option<Language>,
+        /// The name of a (narrative) document element
+        e: Option<UriName>,
+    }
+    macro_rules! forbidden {
+        ($kind:ident $($f:ident),*) => {{
+            let mut ret = arrayvec::ArrayVec::<UriComponentKind, 8>::new();
+            $(
+                if $f.is_some() { ret.push(UriComponentKind::$f); }
+            )*
+            if !ret.is_empty() { return Err(ComponentError::InvalidComponents(crate::UriKind::$kind,super::InvalidComponents(ret)).into()) }
+        }}
+    }
+    macro_rules! need {
+        ($kind:ident $r:ident) => {{
+            if let Some($r) = $r {
+                $r
+            } else {
+                return Err(ComponentError::MissingComponents(
+                    crate::UriKind::$kind,
+                    UriComponentKind::$r,
+                ));
+            }
+        }};
+    }
+    impl UriParameters {
+        /// #### Errors
+        pub fn get(
+            self,
+            get: impl FnOnce(&ArchiveId) -> Option<ArchiveUri>,
+        ) -> Result<Uri, super::ComponentError> {
+            let Self {
+                uri,
+                a,
+                rp,
+                p,
+                d,
+                l,
+                e,
+                m,
+                s,
+            } = self;
+            if let Some(uri) = uri {
+                forbidden!(Archive a,p,d,l,e,m,s);
+                return Ok(uri);
+            }
+            let a = need!(Archive a);
+            if let Some(rp) = rp {
+                forbidden!(Document p,d,l,e,m,s);
+                return get(&a).map_or(Err(ComponentError::UnknownArchive(a)), |a| {
+                    DocumentUri::from_archive_relpath(a, &rp)
+                        .map(Into::into)
+                        .map_err(Into::into)
+                });
+            }
+            let a = get(&a).ok_or(ComponentError::UnknownArchive(a))?;
+            let p = PathUri {
+                archive: a,
+                path: p,
+            };
+            if let Some(m) = m {
+                forbidden!(Module d,l,e);
+                let m = ModuleUri { path: p, name: m };
+                Ok(if let Some(s) = s {
+                    SymbolUri { module: m, name: s }.into()
+                } else {
+                    m.into()
+                })
+            } else if let Some(d) = d {
+                forbidden!(Document s);
+                let l = need!(Document l);
+                let d = DocumentUri {
+                    path: p,
+                    name: d,
+                    language: l,
+                };
+                Ok(if let Some(e) = e {
+                    DocumentElementUri {
+                        document: d,
+                        name: e,
+                    }
+                    .into()
+                } else {
+                    d.into()
+                })
+            } else {
+                forbidden!(Path l,e,s);
+                Ok(if p.path.is_none() {
+                    p.archive.into()
+                } else {
+                    p.into()
+                })
+            }
+        }
+    }
+
+    #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
+    #[cfg_attr(feature = "serde-lite", derive(serde_lite::Deserialize))]
+    #[derive(Clone, Hash, PartialEq, Eq, utoipa::ToSchema, utoipa::IntoParams)]
+    #[into_params(style=Form,parameter_in = Query)]
+    /// The `[DocumentUri]` of the Document. Exactly one of the following must be provided:
+    /// - The full `uri` and none of the other parameters,
+    /// - The `a` and `rp` parameters and none of the others,
+    /// - The `a`, `d` and `l` parameters (and optionally the `p` parameter) and none of the other.
+    pub struct DocumentUriParameters {
+        //#[param(inline)]
+        /// The full URI
+        uri: Option<DocumentUri>,
+        //#[param(inline)]
+        /// The ID of the containing archive
+        a: Option<ArchiveId>,
+        /// The file path of the document's source file relative to the containing archive's source directory
+        rp: Option<String>,
+        //#[param(inline)]
+        /// The relative path of the containing archive's subdirectory
+        p: Option<UriPath>,
+        //#[param(inline)]
+        /// The name of the document
+        d: Option<SimpleUriName>,
+        //#[param(inline)]
+        /// The language of the document
+        l: Option<Language>,
+    }
+
+    impl DocumentUriParameters {
+        /// #### Errors
+        pub fn get(
+            self: Self,
+            get: impl FnOnce(&ArchiveId) -> Option<ArchiveUri>,
+        ) -> Result<DocumentUri, super::ComponentError> {
+            let Self {
+                uri,
+                a,
+                rp,
+                p,
+                d,
+                l,
+            } = self;
+            if let Some(uri) = uri {
+                forbidden!(Archive a,p,d,l);
+                return Ok(uri);
+            }
+            let a = need!(Archive a);
+            if let Some(rp) = rp {
+                forbidden!(Document p,d,l);
+                return get(&a).map_or(Err(ComponentError::UnknownArchive(a)), |a| {
+                    DocumentUri::from_archive_relpath(a, &rp)
+                        .map(Into::into)
+                        .map_err(Into::into)
+                });
+            }
+            let a = get(&a).ok_or(ComponentError::UnknownArchive(a))?;
+            let p = PathUri {
+                archive: a,
+                path: p,
+            };
+            let d = need!(Document d);
+            let l = need!(Document l);
+            Ok(DocumentUri {
+                path: p,
+                language: l,
+                name: d,
+            })
+        }
+    }
+
+    #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
+    #[cfg_attr(feature = "serde-lite", derive(serde_lite::Deserialize))]
+    #[derive(Clone, Hash, PartialEq, Eq, utoipa::ToSchema, utoipa::IntoParams)]
+    #[into_params(style=Form,parameter_in = Query)]
+    /// The `[ModuleUri]` of the Module. Exactly one of the following must be provided:
+    /// - The full `uri` and none of the other parameters,
+    /// - The `a` and `m` parameters (and optionally the `p` parameter) and no `uri` parameter.
+    pub struct ModuleUriParameters {
+        //#[param(inline)]
+        /// The full URI
+        uri: Option<ModuleUri>,
+        //#[param(inline)]
+        /// The ID of the containing archive
+        a: Option<ArchiveId>,
+        //#[param(inline)]
+        /// The relative path of the containing archive's subdirectory
+        p: Option<UriPath>,
+        //#[param(inline)]
+        /// The name of the module
+        m: Option<UriName>,
+    }
+
+    impl ModuleUriParameters {
+        /// #### Errors
+        pub fn get(
+            self: Self,
+            get: impl FnOnce(&ArchiveId) -> Option<ArchiveUri>,
+        ) -> Result<ModuleUri, super::ComponentError> {
+            let Self { uri, a, p, m } = self;
+            if let Some(uri) = uri {
+                forbidden!(Archive a,p,m);
+                return Ok(uri);
+            }
+            let a = need!(Archive a);
+            let a = get(&a).ok_or(ComponentError::UnknownArchive(a))?;
+            let p = PathUri {
+                archive: a,
+                path: p,
+            };
+            let m = need!(Module m);
+            Ok(ModuleUri { path: p, name: m })
+        }
+    }
+
+    #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
+    #[cfg_attr(feature = "serde-lite", derive(serde_lite::Deserialize))]
+    #[derive(Clone, Hash, PartialEq, Eq, utoipa::ToSchema, utoipa::IntoParams)]
+    #[into_params(style=Form,parameter_in = Query)]
+    /// A `[SymbolUri]`. Exactly one of the following must be provided:
+    /// - The full `uri` and none of the other parameters,
+    /// - The `a`, `m` and `s` parameters (and optionally the `p` parameter) and no `uri` parameter.
+    pub struct SymbolUriParameters {
+        //#[param(inline)]
+        /// The full URI
+        uri: Option<SymbolUri>,
+        //#[param(inline)]
+        /// The ID of the containing archive
+        a: Option<ArchiveId>,
+        //#[param(inline)]
+        /// The relative path of the containing archive's subdirectory
+        p: Option<UriPath>,
+        //#[param(inline)]
+        /// The name of the module
+        m: Option<UriName>,
+        //#[param(inline)]
+        /// The name of the symbol
+        s: Option<UriName>,
+    }
+
+    impl SymbolUriParameters {
+        /// #### Errors
+        pub fn get(
+            self: Self,
+            get: impl FnOnce(&ArchiveId) -> Option<ArchiveUri>,
+        ) -> Result<SymbolUri, super::ComponentError> {
+            let Self { uri, a, p, m, s } = self;
+            if let Some(uri) = uri {
+                forbidden!(Symbol a,p,m,s);
+                return Ok(uri);
+            }
+            let a = need!(Symbol a);
+            let a = get(&a).ok_or(ComponentError::UnknownArchive(a))?;
+            let p = PathUri {
+                archive: a,
+                path: p,
+            };
+            let m = need!(Symbol m);
+            let name = need!(Symbol s);
+            Ok(SymbolUri {
+                module: ModuleUri { path: p, name: m },
+                name,
+            })
+        }
+    }
+
+    #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
+    #[cfg_attr(feature = "serde-lite", derive(serde_lite::Deserialize))]
+    #[derive(Clone, Hash, PartialEq, Eq, utoipa::ToSchema, utoipa::IntoParams)]
+    #[into_params(style=Form,parameter_in = Query)]
+    /// A `[SymbolUri]` or `[DocumentElementUri]`. Exactly one of the following must be provided:
+    /// - The full `uri` and none of the other parameters,
+    /// - The `a`, `m` and `s` parameters (and optionally the `p` parameter) and none of the remaining parameters.
+    /// - The `a`, `d`, `l` and `e` parameters (and optionally the `p` parameter) and none of the remaining parameters.
+    pub struct LeafUriParameters {
+        //#[param(inline)]
+        /// The full URI
+        uri: Option<LeafUri>,
+        //#[param(inline)]
+        /// The ID of the containing archive
+        a: Option<ArchiveId>,
+        //#[param(inline)]
+        /// The relative path of the containing archive's subdirectory
+        p: Option<UriPath>,
+        //#[param(inline)]
+        /// The name of the module
+        m: Option<UriName>,
+        //#[param(inline)]
+        /// The name of the symbol
+        s: Option<UriName>,
+        //#[param(inline)]
+        /// The name of the document
+        d: Option<SimpleUriName>,
+        //#[param(inline)]
+        /// The language of the document
+        l: Option<Language>,
+        //#[param(inline)]
+        /// The name of the document element
+        e: Option<UriName>,
+    }
+
+    impl LeafUriParameters {
+        /// #### Errors
+        pub fn get(
+            self: Self,
+            get: impl FnOnce(&ArchiveId) -> Option<ArchiveUri>,
+        ) -> Result<LeafUri, super::ComponentError> {
+            let Self {
+                uri,
+                a,
+                p,
+                m,
+                s,
+                d,
+                l,
+                e,
+            } = self;
+            if let Some(uri) = uri {
+                forbidden!(Symbol a,p,m,s,d,l,e);
+                return Ok(uri);
+            }
+            let a = need!(Symbol a);
+            let a = get(&a).ok_or(ComponentError::UnknownArchive(a))?;
+            let p = PathUri {
+                archive: a,
+                path: p,
+            };
+            if let Some(m) = m {
+                let name = need!(Symbol s);
+                forbidden!(Symbol d,l,e);
+                return Ok(SymbolUri {
+                    module: ModuleUri { path: p, name: m },
+                    name,
+                }
+                .into());
+            }
+            let d = need!(DocumentElement d);
+            let l = need!(DocumentElement l);
+            let e = need!(DocumentElement e);
+            forbidden!(DocumentElement s);
+            Ok(DocumentElementUri {
+                document: DocumentUri {
+                    path: p,
+                    name: d,
+                    language: l,
+                },
+                name: e,
+            }
+            .into())
+        }
+    }
+
+    #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
+    #[cfg_attr(feature = "serde-lite", derive(serde_lite::Deserialize))]
+    #[derive(Clone, Hash, PartialEq, Eq, utoipa::ToSchema, utoipa::IntoParams)]
+    #[into_params(style=Form,parameter_in = Query)]
+    /// The `[NarrativeUri]` of some Element. Exactly one of the following must be provided:
+    /// - The full `uri` and none of the other parameters,
+    /// - The `a` and `rp` parameters and none of the others,
+    /// - The `a`, `d` and `l` parameters (and optionally the `p` parameter), and optionally the `e` parameter, and none of the others.
+    pub struct NarrativeUriParameters {
+        //#[param(inline)]
+        /// The full URI
+        uri: Option<NarrativeUri>,
+        //#[param(inline)]
+        /// The ID of the containing archive
+        a: Option<ArchiveId>,
+        /// The file path of the document's source file relative to the containing archive's source directory
+        rp: Option<String>,
+        //#[param(inline)]
+        /// The relative path of the containing archive's subdirectory
+        p: Option<UriPath>,
+        //#[param(inline)]
+        /// The name of the document
+        d: Option<SimpleUriName>,
+        //#[param(inline)]
+        /// The language of the document
+        l: Option<Language>,
+        //#[param(inline)]
+        /// The name of the document element
+        e: Option<UriName>,
+    }
+
+    impl NarrativeUriParameters {
+        /// #### Errors
+        pub fn get(
+            self: Self,
+            get: impl FnOnce(&ArchiveId) -> Option<ArchiveUri>,
+        ) -> Result<NarrativeUri, super::ComponentError> {
+            let Self {
+                uri,
+                a,
+                rp,
+                p,
+                d,
+                l,
+                e,
+            } = self;
+            if let Some(uri) = uri {
+                forbidden!(Archive a,p,d,l,e);
+                return Ok(uri);
+            }
+            let a = need!(Archive a);
+            if let Some(rp) = rp {
+                forbidden!(Document p,d,l,e);
+                return get(&a).map_or(Err(ComponentError::UnknownArchive(a)), |a| {
+                    DocumentUri::from_archive_relpath(a, &rp)
+                        .map(Into::into)
+                        .map_err(Into::into)
+                });
+            }
+            let a = get(&a).ok_or(ComponentError::UnknownArchive(a))?;
+            let p = PathUri {
+                archive: a,
+                path: p,
+            };
+            let d = need!(Document d);
+            let l = need!(Document l);
+            let document = DocumentUri {
+                path: p,
+                language: l,
+                name: d,
+            };
+            Ok(if let Some(name) = e {
+                DocumentElementUri { document, name }.into()
+            } else {
+                document.into()
+            })
+        }
+    }
+}
+#[cfg(feature = "utoipa")]
+pub use utoipa_impl::*;
+
 /** Allows for conveniently declaring a new function that takes [`UriComponentTuple`]s, [`DocumentUriComponentTuple`]s
  * or [`SymbolUriComponentTuple`]s as individual arguments. This is especially useful for declaring e.g.
  * [leptos](https://docs.rs/leptos) server functions.
@@ -332,7 +788,7 @@ impl serde_lite::Deserialize for InvalidComponents {
             }
             _ => {
                 return Err(serde_lite::Error::custom_static(
-                    "not an invalid components sequence",
+                    "not a valid components sequence",
                 ));
             }
         }

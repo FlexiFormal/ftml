@@ -49,6 +49,42 @@ crate::ts!(SymbolUri);
 crate::debugdisplay!(SymbolUri);
 impl crate::sealed::Sealed for SymbolUri {}
 
+#[cfg(feature = "utoipa")]
+impl utoipa::ToSchema for SymbolUri {
+    fn name() -> std::borrow::Cow<'static, str> {
+        std::borrow::Cow::Borrowed("SymbolUri")
+    }
+    fn schemas(
+        _: &mut Vec<(
+            String,
+            utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>,
+        )>,
+    ) {
+    }
+}
+#[cfg(feature = "utoipa")]
+impl utoipa::__dev::ComposeSchema for SymbolUri {
+    fn compose(
+        _: Vec<utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>>,
+    ) -> utoipa::openapi::RefOr<utoipa::openapi::schema::Schema> {
+        utoipa::openapi::ObjectBuilder::new()
+            .schema_type(
+                utoipa::openapi::schema::SchemaType::new(
+                    utoipa::openapi::schema::Type::String,
+                ),
+            )
+            .description(
+                Some("A URI that identifies a specific concept; of the form [`BaseUri`](#ftml/models/BaseUri)`?a=`[`ArchiveId`](#ftml/models/ArchiveId)[`&p=`[`UriPath`](#ftml/models/UriPath)]`&m=`[`UriName`](#ftml/models/UriName)`&s=`[`UriName`](#ftml/models/UriName)"),
+            )
+            .examples([
+                ::serde_json::Value::String("https://mathhub.info/?a=FTML/examples&m=fuzzyset&s=fuzzy set".to_string()),
+                ::serde_json::Value::String("https://mathhub.info/?a=FTML/math&p=sets&m=set&s=set".to_string()),
+                ::serde_json::Value::String("http://example.com?a=math&m=algebra/groups&s=cyclic".to_string()),
+            ])
+            .into()
+    }
+}
+
 impl std::fmt::Display for SymbolUri {
     #[inline]
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

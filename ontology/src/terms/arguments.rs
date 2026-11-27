@@ -1,3 +1,5 @@
+#![allow(clippy::option_if_let_else)]
+
 use super::{Term, Variable};
 use std::fmt::Write;
 
@@ -12,7 +14,9 @@ use std::fmt::Write;
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum Argument {
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     Simple(Term),
     Sequence(MaybeSequence<Term>),
 }
@@ -46,8 +50,11 @@ impl Argument {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum BoundArgument {
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     Simple(Term),
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     Sequence(MaybeSequence<Term>),
     Bound(ComponentVar),
     BoundSeq(MaybeSequence<ComponentVar>),
@@ -64,9 +71,12 @@ pub enum BoundArgument {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct ComponentVar {
     pub var: Variable,
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub tp: Option<Term>,
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub df: Option<Term>,
 }
 
@@ -78,11 +88,14 @@ pub struct ComponentVar {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum MaybeSequence<T>
 where
     T: 'static,
 {
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     One(T),
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     Seq(Box<[T]>),
 }
 
@@ -94,11 +107,14 @@ where
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum MaybeSequence<T>
 where
     T: serde_lite::Serialize + serde_lite::Deserialize + 'static,
 {
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     One(T),
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     Seq(Box<[T]>),
 }
 
@@ -162,6 +178,7 @@ impl BoundArgument {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum ArgumentMode {
     #[default]
     Simple,

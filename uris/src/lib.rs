@@ -91,10 +91,6 @@ pub(crate) mod sealed {
 
 /// Enum representing any type of FTML URI.
 ///
-/// This enum provides a unified type that can hold any FTML URI variant,
-/// from simple base URIs to complex module URIs. It implements the core
-/// [`FtmlUri`] trait, allowing uniform access to the base URI component.
-///
 /// # Examples
 ///
 /// ```
@@ -115,6 +111,7 @@ pub(crate) mod sealed {
 #[allow(clippy::unsafe_derive_deserialize)]
 #[derive(Clone, PartialEq, Eq, Hash, strum::EnumDiscriminants)]
 #[strum_discriminants(vis(pub), name(UriKind), derive(strum::Display))]
+#[cfg_attr(feature = "utoipa", strum_discriminants(derive(utoipa::ToSchema)))]
 #[cfg_attr(
     feature = "serde",
     strum_discriminants(derive(
@@ -135,6 +132,19 @@ pub(crate) mod sealed {
         serde_with::SerializeDisplay,
         bincode::Decode,
         bincode::Encode
+    )
+)]
+#[cfg_attr(
+    feature = "utoipa",
+    derive(utoipa::ToSchema),
+    schema(
+        description = "Any valid FTML URI",
+        examples(
+            "https://mathhub.info/?a=FTML/examples",
+            "http://mathhub.info?a=FTML/math&p=sets",
+            "https://mathhub.info/?a=FTML/examples&m=fuzzyset",
+            "http://mathhub.info?a=FTML/examples&d=fuzzyset&l=en"
+        )
     )
 )]
 pub enum Uri {
@@ -274,6 +284,7 @@ impl UriRef<'_> {
     derive(miniserde::Serialize, miniserde::Deserialize)
 )]
 #[allow(non_camel_case_types)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum UriComponentKind {
     /// full URI
     uri,
@@ -323,6 +334,18 @@ pub enum UriComponentKind {
         bincode::Encode
     )
 )]
+#[cfg_attr(
+    feature = "utoipa",
+    derive(utoipa::ToSchema),
+    schema(
+        description = "A [`ModuleUri`](#ftml/models/ModuleUri) or [`SymbolUri`](#ftml/models/SymbolUri)",
+        examples(
+            "https://mathhub.info/?a=FTML/examples&m=fuzzyset",
+            "https://mathhub.info/?a=FTML/examples&m=fuzzyset&s=fuzzy set",
+            "http://mathhub.info?a=FTML/math&p=sets&m=set&s=set"
+        )
+    )
+)]
 pub enum DomainUri {
     /// A module URI identifying a specific module within an archive.
     Module(ModuleUri),
@@ -334,7 +357,7 @@ crate::debugdisplay!(DomainUri);
 impl crate::sealed::Sealed for DomainUri {}
 
 /// Like [`DomainUri`] but wrapping around references
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(Copy, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(
     feature = "serde",
     derive(serde_with::SerializeDisplay, bincode::Encode)
@@ -383,7 +406,7 @@ impl DomainUriRef<'_> {
 }
 
 /// Like [`NarrativeUri`] but wrapping around references
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(Copy, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(
     feature = "serde",
     derive(serde_with::SerializeDisplay, bincode::Encode)
@@ -431,6 +454,18 @@ impl NarrativeUriRef<'_> {
         bincode::Encode
     )
 )]
+#[cfg_attr(
+    feature = "utoipa",
+    derive(utoipa::ToSchema),
+    schema(
+        description = "A [`DocumentUri`](#ftml/models/DocumentUri) or [`DocumentElementUri`](#ftml/models/DocumentElementUri)",
+        examples(
+            "http://mathhub.info?a=FTML/examples&d=fuzzyset&l=en",
+            "http://mathhub.info?a=FTML/math&p=sets&d=set&l=en&e=vS",
+            "http://mathhub.info?a=FTML/examples&d=fuzzyset&l=en&e=x",
+        )
+    )
+)]
 pub enum NarrativeUri {
     /// A document URI identifying a specific document within an archive.
     Document(DocumentUri),
@@ -468,6 +503,18 @@ impl crate::sealed::Sealed for NarrativeUri {}
         bincode::Encode
     )
 )]
+#[cfg_attr(
+    feature = "utoipa",
+    derive(utoipa::ToSchema),
+    schema(
+        description = "A [`SymbolUri`](#ftml/models/SymbolUri) or [`DocumentElementUri`], usually expected to resolve to a [`Variable`](#ftml/model/Variable)",
+        examples(
+            "https://mathhub.info/?a=FTML/examples&m=fuzzyset&s=fuzzy set",
+            "http://mathhub.info?a=FTML/math&p=sets&m=set&s=set",
+            "http://mathhub.info?a=FTML/examples&d=fuzzyset&l=en&e=x"
+        )
+    )
+)]
 pub enum LeafUri {
     /// A symbol URI identifying a specific concept.
     Symbol(SymbolUri),
@@ -492,6 +539,28 @@ impl PartialEq<DocumentElementUri> for LeafUri {
             uri == other
         } else {
             false
+        }
+    }
+}
+
+/// Like [`LeafUri`] but wrapping around references
+#[derive(Copy, Clone, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde_with::SerializeDisplay, bincode::Encode)
+)]
+pub enum LeafUriRef<'u> {
+    /// A symbol URI identifying a specific concept.
+    Symbol(&'u SymbolUri),
+    /// A document element URI identifying a named part of a document.
+    Element(&'u DocumentElementUri),
+}
+impl LeafUriRef<'_> {
+    #[must_use]
+    pub fn owned(self) -> LeafUri {
+        match self {
+            Self::Symbol(d) => LeafUri::Symbol(d.clone()),
+            Self::Element(e) => LeafUri::Element(e.clone()),
         }
     }
 }

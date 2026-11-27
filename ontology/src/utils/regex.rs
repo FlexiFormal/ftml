@@ -8,6 +8,7 @@ pub struct Regex(String);
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema),schema(value_type=String))]
 pub struct Regex(regex::Regex);
 
 impl std::fmt::Display for Regex {

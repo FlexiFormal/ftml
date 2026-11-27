@@ -21,6 +21,7 @@ use crate::{
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct VariableDeclaration {
     pub uri: DocumentElementUri,
     pub data: Box<VariableData>,
@@ -37,6 +38,7 @@ impl crate::__private::Sealed for VariableDeclaration {}
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct VariableData {
     pub arity: ArgumentSpec,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]

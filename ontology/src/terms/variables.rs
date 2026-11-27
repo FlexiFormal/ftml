@@ -19,6 +19,7 @@ use crate::terms::IsTerm;
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum Variable {
     Name {
         name: Id,

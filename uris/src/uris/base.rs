@@ -38,6 +38,14 @@ use triomphe::Arc;
     feature = "serde",
     derive(serde_with::DeserializeFromStr, serde_with::SerializeDisplay,)
 )]
+#[cfg_attr(
+    feature = "utoipa",
+    derive(utoipa::ToSchema),
+    schema(
+        description="A URL with no query or fragment components",
+        value_type = String,example = "http://mathhub.info"
+    )
+)]
 pub struct BaseUri(Arc<url::Url>);
 crate::ts!(BaseUri);
 crate::debugdisplay!(BaseUri);
@@ -256,14 +264,7 @@ impl std::hash::Hash for BaseUri {
 impl PartialEq for BaseUri {
     #[inline]
     fn eq(&self, other: &Self) -> bool {
-        #[cfg(feature = "interned")]
-        {
-            std::ptr::eq(self.0.as_ptr(), other.0.as_ptr())
-        }
-        #[cfg(not(feature = "interned"))]
-        {
-            self.0.eq(&other.0)
-        }
+        std::ptr::eq(self.0.as_ptr(), other.0.as_ptr())
     }
 }
 impl Eq for BaseUri {}
@@ -361,19 +362,15 @@ impl PartialEq<url::Url> for InternedBaseURI {
     }
 }
 
-#[cfg(feature = "interned")] //, not(feature = "api")))]
+#[cfg(feature = "interned")]
 pub static BASE_URIS: std::sync::LazyLock<parking_lot::Mutex<Vec<InternedBaseURI>>> =
     std::sync::LazyLock::new(|| parking_lot::Mutex::new(Vec::with_capacity(8)));
 
-#[cfg(feature = "interned")] //, not(feature = "api")))]
+#[cfg(feature = "interned")]
 #[inline]
 unsafe fn get_base_uris() -> &'static parking_lot::Mutex<Vec<InternedBaseURI>> {
     &BASE_URIS
 }
-/*#[cfg(all(feature = "interned", feature = "api"))]
-unsafe extern "C" {
-    fn get_base_uris() -> &'static parking_lot::Mutex<Vec<InternedBaseURI>>;
-}*/
 
 static UNKNOWN_BASE: std::sync::LazyLock<BaseUri> = std::sync::LazyLock::new(||
     // SAFETY: known to be well-formed Url

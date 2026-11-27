@@ -29,6 +29,8 @@ pub mod time;
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
+/// a line/column (in bytes) offset in some source document.
 pub struct SourcePos {
     pub line: u32,
     pub col: u32,
@@ -45,6 +47,8 @@ pub struct SourcePos {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
+/// A source range in (primarily) an HTML document
 pub struct SourceRange {
     pub start: SourcePos,
     pub end: SourcePos,
@@ -86,6 +90,7 @@ impl SourceRange {
     feature = "typescript",
     tsify(into_wasm_abi, from_wasm_abi, type = "number")
 )]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema),schema(value_type=f32))]
 pub struct Float(#[cfg_attr(feature = "serde", bincode(with_serde))] OrderedFloat<f32>);
 impl Deref for Float {
     type Target = f32;
@@ -143,6 +148,7 @@ impl serde_lite::Deserialize for Float {
     feature = "typescript",
     tsify(into_wasm_abi, from_wasm_abi, type = "number")
 )]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema),schema(value_type=f64))]
 pub struct Float64(#[cfg_attr(feature = "serde", bincode(with_serde))] OrderedFloat<f64>);
 impl Deref for Float64 {
     type Target = f64;
@@ -280,6 +286,7 @@ impl<T: serde_lite::Deserialize, const N: usize> serde_lite::Deserialize for SVe
 #[derive(Debug, Clone, Hash, PartialEq, Eq)]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Permutation(Box<[u8]>);
 impl Permutation {
     #[inline]

@@ -19,6 +19,7 @@ use crate::{
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Symbol {
     pub uri: SymbolUri,
     pub data: Box<SymbolData>,
@@ -35,6 +36,7 @@ pub struct Symbol {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct SymbolData {
     pub arity: ArgumentSpec,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
@@ -137,6 +139,7 @@ impl IsSymbol for Symbol {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[non_exhaustive]
 pub enum AssocType {
     LeftAssociativeBinary,
@@ -168,6 +171,7 @@ impl FromStr for AssocType {
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema),schema(value_type=Vec<ArgumentMode>))]
 pub struct ArgumentSpec(
     #[cfg_attr(feature = "typescript", tsify(type = "ArgumentMode[]"))]
     pub(crate)  SmallVec<ArgumentMode, 8>,

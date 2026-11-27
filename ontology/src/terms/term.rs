@@ -7,11 +7,11 @@ use ftml_uris::{SymbolUri, UriName};
 use std::str::FromStr;
 
 /// The type of FTML expressions.
-///
-/// Similarly to
-/// [<span style="font-variant:small-caps;">OpenMath</span>](https://openmath.org),
-/// FTML expressions are foundation-independent, but more expressive by hardcoding
-/// [Theories-as-Types]()-like record "types".
+//
+// Similarly to
+// [<span style="font-variant:small-caps;">OpenMath</span>](https://openmath.org),
+// FTML expressions are foundation-independent, but more expressive by hardcoding
+// [Theories-as-Types]()-like record "types".
 #[derive(Clone, Hash, PartialEq, Eq)]
 #[allow(clippy::unsafe_derive_deserialize)]
 #[cfg_attr(
@@ -24,6 +24,7 @@ use std::str::FromStr;
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum Term {
     /// A reference to a symbol (e.g. $\mathbb N$)
     Symbol {
@@ -51,9 +52,11 @@ pub enum Term {
         name: UriName,
         #[cfg_attr(feature = "typescript", tsify(type = "Term | undefined"))]
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         df: Option<Box<Self>>,
         #[cfg_attr(feature = "typescript", tsify(type = "Term | undefined"))]
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         tp: Option<Box<Self>>,
     },
     /// An opaque/informal expression; may contain formal islands, which are collected in
@@ -74,6 +77,7 @@ pub enum Term {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum Numeric {
     Int(i64),
     Float(Float64),
@@ -237,6 +241,7 @@ impl IsTerm for Term {
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema),schema(value_type=Application))]
 pub struct ApplicationTerm(pub(crate) triomphe::Arc<Application>);
 impl IsTerm for ApplicationTerm {
     fn head(&self) -> Option<either::Either<&SymbolUri, &Variable>> {
@@ -312,7 +317,9 @@ impl IsTerm for Application {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Application {
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub head: Term,
     pub arguments: Box<[Argument]>,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
@@ -324,6 +331,7 @@ pub struct Application {
 #[derive(Clone)]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema),schema(value_type=Binding))]
 pub struct BindingTerm(pub(crate) triomphe::Arc<Binding>);
 
 impl IsTerm for BindingTerm {
@@ -417,7 +425,9 @@ impl IsTerm for Binding {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Binding {
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub head: Term,
     pub arguments: Box<[BoundArgument]>,
     //pub body: BoundArgument, //Term,
@@ -430,6 +440,7 @@ pub struct Binding {
 #[derive(Clone)]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema),schema(value_type=RecordField))]
 pub struct RecordFieldTerm(pub(crate) triomphe::Arc<RecordField>);
 
 impl IsTerm for RecordFieldTerm {
@@ -478,11 +489,14 @@ impl IsTerm for RecordField {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct RecordField {
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub record: Term,
     pub key: UriName,
     /// does not count as a subterm
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub record_type: Option<Term>,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
     pub presentation: Option<VarOrSym>,
@@ -493,6 +507,7 @@ pub struct RecordField {
 #[derive(Clone)]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema),schema(value_type=Opaque))]
 pub struct OpaqueTerm(pub(crate) triomphe::Arc<Opaque>);
 
 impl IsTerm for OpaqueTerm {
@@ -549,9 +564,11 @@ impl IsTerm for Opaque {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Opaque {
     pub node: OpaqueNode,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub terms: Box<[Term]>,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(skip))]
     pub(crate) hash: u64,

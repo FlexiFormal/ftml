@@ -10,6 +10,7 @@ pub const ILLEGAL_CHARS: [char; 3] = ['\\', '{', '}'];
     feature = "serde-lite",
     derive(serde_lite::Serialize, serde_lite::Deserialize)
 )]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum UriParseError {
     /// Base Url is invalid
     #[error("url parse error: {0}")]
@@ -60,6 +61,7 @@ pub enum UriParseError {
     feature = "serde-lite",
     derive(serde_lite::Serialize, serde_lite::Deserialize)
 )]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum SegmentParseError {
     /// String is longer than [`u32::MAX`].
     #[error("string too long")]
@@ -87,6 +89,7 @@ impl From<url::ParseError> for UriParseError {
 }
 
 #[derive(Debug, Clone, Error)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema),schema(value_type=String))]
 pub struct UrlParseError(#[from] pub url::ParseError);
 impl std::fmt::Display for UrlParseError {
     #[inline]

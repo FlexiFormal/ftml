@@ -10,7 +10,7 @@ use crate::{
 ///
 /// A [`DocumentElementUri`] extends a [`DocumentUri`] with a [`UriName`].
 /// [`DocumentElementUri`]s have the form:
-/// `http://example.com?a=archive&p=path&d=document&e=element/name`
+/// `http://example.com?a=archive&p=path&d=document&l=en&e=element/name`
 ///
 /// The name is hierarchical and can contain forward slashes to represent
 /// nested elements.
@@ -47,6 +47,42 @@ pub struct DocumentElementUri {
 crate::ts!(DocumentElementUri);
 crate::debugdisplay!(DocumentElementUri);
 impl crate::sealed::Sealed for DocumentElementUri {}
+
+#[cfg(feature = "utoipa")]
+impl utoipa::ToSchema for DocumentElementUri {
+    fn name() -> std::borrow::Cow<'static, str> {
+        std::borrow::Cow::Borrowed("DocumentElementUri")
+    }
+    fn schemas(
+        _: &mut Vec<(
+            String,
+            utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>,
+        )>,
+    ) {
+    }
+}
+#[cfg(feature = "utoipa")]
+impl utoipa::__dev::ComposeSchema for DocumentElementUri {
+    fn compose(
+        _: Vec<utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>>,
+    ) -> utoipa::openapi::RefOr<utoipa::openapi::schema::Schema> {
+        utoipa::openapi::ObjectBuilder::new()
+            .schema_type(
+                utoipa::openapi::schema::SchemaType::new(
+                    utoipa::openapi::schema::Type::String,
+                ),
+            )
+            .description(
+                Some("A URI that identifies some element of a document, like a section, paragraph, etc.; of the form [`BaseUri`](#ftml/models/BaseUri)`?a=`[`ArchiveId`](#ftml/models/ArchiveId)[`&p=`[`UriPath`](#ftml/models/UriPath)]`&d=`[`SimpleUriName`](#ftml/models/SimpleUriName)`&l=`[`Language`](#ftml/models/Language)`&e=`[`UriName`](#ftml/models/UriName)"),
+            )
+            .examples([
+                ::serde_json::Value::String("http://mathhub.info?a=FTML/math&p=sets&d=set&l=en&e=vS".to_string()),
+                ::serde_json::Value::String("http://mathhub.info?a=FTML/examples&d=fuzzyset&l=en&e=x".to_string()),
+                ::serde_json::Value::String("https://mathhub.info/?a=FTML/examples&d=fuzzyset&l=en&e=definition".to_string())
+            ])
+            .into()
+    }
+}
 
 impl std::fmt::Display for DocumentElementUri {
     #[inline]

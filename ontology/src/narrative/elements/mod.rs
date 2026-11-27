@@ -29,10 +29,15 @@ pub use variables::VariableDeclaration;
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
 #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(tag = "type"))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum ParagraphOrProblemKind {
+    #[cfg_attr(feature = "utoipa", schema(title = "Definition"))]
     Definition,
+    #[cfg_attr(feature = "utoipa", schema(title = "Example"))]
     Example,
+    #[cfg_attr(feature = "utoipa", schema(title = "Problem"))]
     Problem(problems::CognitiveDimension),
+    #[cfg_attr(feature = "utoipa", schema(title = "SubProblem"))]
     SubProblem(problems::CognitiveDimension),
 }
 
@@ -45,24 +50,28 @@ pub enum ParagraphOrProblemKind {
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
 #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(tag = "type"))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum SlideElement {
+    #[cfg_attr(feature = "utoipa", schema(title = "Slide"))]
     Slide {
         html: Box<str>,
         uri: DocumentElementUri,
     },
+    #[cfg_attr(feature = "utoipa", schema(title = "Paragraph"))]
     Paragraph {
         html: Box<str>,
         uri: DocumentElementUri,
     },
-    Inputref {
-        uri: DocumentUri,
-    },
+    #[cfg_attr(feature = "utoipa", schema(title = "inputref"))]
+    Inputref { uri: DocumentUri },
+    #[cfg_attr(feature = "utoipa", schema(title = "Section"))]
     Section {
         uri: DocumentElementUri,
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
         title: Option<Box<str>>,
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
         #[cfg_attr(feature = "typescript", tsify(type = "SlideElement[]"))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         children: Vec<Self>,
     },
 }
@@ -87,6 +96,7 @@ pub trait IsDocumentElement: super::Narrative {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum DocumentElement {
     //SetSectionLevel(SectionLevel),
     UseModule {
@@ -99,6 +109,7 @@ pub enum DocumentElement {
         module: ModuleUri,
         #[cfg_attr(feature = "typescript", tsify(type = "DocumentElement[]"))]
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         children: Box<[Self]>,
     },
     MathStructure {
@@ -106,6 +117,7 @@ pub enum DocumentElement {
         structure: SymbolUri,
         #[cfg_attr(feature = "typescript", tsify(type = "DocumentElement[]"))]
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         children: Box<[Self]>,
     },
     Extension {
@@ -114,6 +126,7 @@ pub enum DocumentElement {
         target: SymbolUri,
         #[cfg_attr(feature = "typescript", tsify(type = "DocumentElement[]"))]
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         children: Box<[Self]>,
     },
     Morphism {
@@ -121,11 +134,13 @@ pub enum DocumentElement {
         morphism: SymbolUri,
         #[cfg_attr(feature = "typescript", tsify(type = "DocumentElement[]"))]
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         children: Box<[Self]>,
     },
     SymbolDeclaration(SymbolUri),
     ImportModule(ModuleUri),
     Section(Section),
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     SkipSection(
         #[cfg_attr(feature = "typescript", tsify(type = "DocumentElement[]"))]
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
@@ -181,6 +196,7 @@ impl crate::__private::Sealed for DocumentElement {}
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[non_exhaustive]
 pub struct DocumentTerm {
     pub uri: DocumentElementUri,

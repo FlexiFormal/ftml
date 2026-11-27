@@ -25,6 +25,7 @@ use crate::{
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct DocumentData {
     pub uri: DocumentUri,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
@@ -62,7 +63,7 @@ impl crate::Ftml for DocumentData {
         ]
         .into_iter()
         .chain(match &self.kind {
-            DocumentKind::Article | DocumentKind::Fragment => A(std::iter::empty()),
+            DocumentKind::Article | DocumentKind::Fragment | DocumentKind::Book | DocumentKind::Section => A(std::iter::empty()),
             DocumentKind::Exam { date, course,retake,num,term } => B([
                 Some(triple!(<(iri.clone())> : ulo:exam)),
                 if *retake {Some(triple!(<(iri.clone())> : ulo:retake_exam))} else {None},
@@ -117,7 +118,10 @@ impl Narrative for DocumentData {
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
-pub struct Document(pub(crate) triomphe::Arc<DocumentData>);
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema),schema(value_type=DocumentData))]
+pub struct Document(
+    #[cfg_attr(feature = "utoipa", schema(inline))] pub(crate) triomphe::Arc<DocumentData>,
+);
 impl std::ops::Deref for Document {
     type Target = DocumentData;
     #[inline]
@@ -149,6 +153,7 @@ impl Borrow<DocumentUri> for Document {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct DocumentStyles {
     pub counters: Box<[DocumentCounter]>,
     pub styles: Box<[DocumentStyle]>,
@@ -165,6 +170,7 @@ pub struct DocumentStyles {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct DocumentCounter {
     pub name: Id,
     pub parent: Option<SectionLevel>,
@@ -181,6 +187,7 @@ pub struct DocumentCounter {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct DocumentStyle {
     pub kind: ParagraphKind,
     pub name: Option<Id>,
@@ -198,10 +205,18 @@ pub struct DocumentStyle {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
+/// The type of a Document
 pub enum DocumentKind {
     #[default]
+    #[cfg_attr(feature = "utoipa", schema(title = "Article"))]
     Article,
+    #[cfg_attr(feature = "utoipa", schema(title = "Fragment"))]
     Fragment,
+    #[cfg_attr(feature = "utoipa", schema(title = "Book"))]
+    Book,
+    #[cfg_attr(feature = "utoipa", schema(title = "Section"))]
+    Section,
     Exam {
         date: Timestamp,
         course: Id,
@@ -228,6 +243,8 @@ impl std::str::FromStr for DocumentKind {
         Ok(match s {
             "article" => Self::Article,
             "fragment" => Self::Fragment,
+            "book" => Self::Book,
+            "section" => Self::Section,
             "exam" => Self::Exam {
                 date: Timestamp::default(),
                 // SAFETY: known to be a valid Id
@@ -259,6 +276,8 @@ impl std::fmt::Display for DocumentKind {
         f.write_str(match self {
             Self::Article => "article",
             Self::Fragment => "fragment",
+            Self::Book => "book",
+            Self::Section => "section",
             Self::Exam { .. } => "exam",
             Self::Homework { .. } => "homework",
             Self::Quiz { .. } => "quiz",
@@ -278,43 +297,58 @@ impl std::fmt::Display for DocumentKind {
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
 #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(tag = "type"))]
-/// An entry in a table of contents. Either:
-/// 1. a section; the title is assumed to be an HTML string, or
-/// 2. an inputref to some other document; the URI is the one for the
-///    inputref itself; not the referenced Document. For the TOC,
-///    which document is inputrefed is actually irrelevant.
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
+/// An entry in a table of contents
 pub enum TocElem {
     /// A section; the title is assumed to be an HTML string
+    #[cfg_attr(feature = "utoipa", schema(title = "Section"))]
     Section {
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+        /// The title of the section as an HTML string
         title: Option<Box<str>>,
+        /// The URI of the section
         uri: DocumentElementUri,
+        /// The slash-separated HTML id of the section within the document; e.g. for anchor links
         id: String,
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
         #[cfg_attr(feature = "typescript", tsify(type = "TocElem[]"))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         children: Vec<Self>,
     },
+    /// A skiped section; only increases the current section level
+    #[cfg_attr(feature = "utoipa", schema(title = "SkippedSection"))]
     SkippedSection {
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
         #[cfg_attr(feature = "typescript", tsify(type = "TocElem[]"))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         children: Vec<Self>,
     },
-    /// An inputref to some other document; the URI is the one for the
-    /// referenced Document.
+    /// An inputref to some other document
+    #[cfg_attr(feature = "utoipa", schema(title = "Inputref"))]
     Inputref {
+        /// The URI of the referenced document
         uri: DocumentUri,
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+        /// The title of the referenced document as an HTML string
         title: Option<Box<str>>,
+        /// The slash-separated HTML id of the section within the document; e.g. for anchor links
         id: String,
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
         #[cfg_attr(feature = "typescript", tsify(type = "TocElem[]"))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         children: Vec<Self>,
     },
+    /// A logical paragraph of the linked kind
+    #[cfg_attr(feature = "utoipa", schema(title = "Paragraph"))]
     Paragraph {
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+        /// The (CSS) style this paragraph uses
         styles: Vec<Id>,
+        /// What kind of paragraph
         kind: ParagraphKind,
     },
+    /// A slide, e.g. to increase the slides counter
+    #[cfg_attr(feature = "utoipa", schema(title = "Slide"))]
     Slide, //{uri:DocumentElementUri}
 }
 /*

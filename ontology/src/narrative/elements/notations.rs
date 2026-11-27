@@ -20,6 +20,7 @@ use ftml_uris::{DocumentElementUri, Id, NarrativeUriRef, SymbolUri};
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct NotationReference {
     pub symbol: SymbolUri,
     pub uri: DocumentElementUri,
@@ -40,6 +41,7 @@ pub struct NotationReference {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct VariableNotationReference {
     pub variable: DocumentElementUri,
     pub uri: DocumentElementUri,
@@ -60,6 +62,7 @@ pub struct VariableNotationReference {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Notation {
     pub precedence: i64,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
@@ -97,6 +100,7 @@ impl Notation {
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
 #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(tag = "type"))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[allow(clippy::use_self)] // Self does not work well with typescript
 pub enum NotationComponent {
     Node {
@@ -104,6 +108,7 @@ pub enum NotationComponent {
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
         attributes: Box<[(ftml_uris::Id, Box<str>)]>,
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         children: Box<[NotationComponent]>,
     },
     Argument {
@@ -114,11 +119,13 @@ pub enum NotationComponent {
         index: u8,
         mode: ArgumentMode,
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         sep: Box<[NotationComponent]>,
     },
     ArgMap {
         index: u8,
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         segments: Box<[NotationComponent]>,
     },
     MainComp {
@@ -315,6 +322,7 @@ impl std::fmt::Debug for NotationComponent {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct NotationNode {
     pub tag: ftml_uris::Id,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
@@ -352,7 +360,9 @@ impl std::fmt::Debug for NotationNode {
     any(feature = "serde", feature = "serde-lite"),
     serde(tag = "type", content = "value")
 )]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum NodeOrText {
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     Node(NotationNode),
     Text(Box<str>),
 }

@@ -19,6 +19,7 @@ use ftml_uris::{DocumentElementUri, Id, SymbolUri};
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct LogicalParagraph {
     pub kind: ParagraphKind,
     pub uri: DocumentElementUri,
@@ -33,6 +34,7 @@ pub struct LogicalParagraph {
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
     pub binds_variables: Box<[DocumentElementUri]>,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub children: Box<[DocumentElement]>,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
     pub fors: Box<[(SymbolUri, Option<TermContainer>)]>,
@@ -113,6 +115,7 @@ impl IsDocumentElement for LogicalParagraph {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum ParagraphFormatting {
     Block,
     Inline,
@@ -130,6 +133,7 @@ pub enum ParagraphFormatting {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[non_exhaustive]
 #[repr(u8)]
 pub enum ParagraphKind {
@@ -272,6 +276,7 @@ impl std::str::FromStr for ParagraphKind {
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
 #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(tag = "type"))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum ParagraphStep {
     ProofAssumption {
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
@@ -322,6 +327,7 @@ pub enum ParagraphStep {
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
         yields: Option<(Term, SourceRange)>,
         #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+        #[cfg_attr(feature = "utoipa", schema(no_recursion))]
         steps: Box<[Self]>,
     },
     EquationStep,

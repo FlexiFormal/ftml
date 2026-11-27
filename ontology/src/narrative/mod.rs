@@ -299,6 +299,7 @@ pub trait Narrative: crate::Ftml {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct DocumentRange {
     pub start: usize,
     pub end: usize,
@@ -322,9 +323,11 @@ pub struct DocDataRef<T> {
 
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct DataRef<T> {
     pub start: usize,
     pub end: usize,
+    #[cfg_attr(feature = "utoipa", serde(skip))]
     phantom_data: PhantomData<T>,
 }
 impl<T> DataRef<T> {

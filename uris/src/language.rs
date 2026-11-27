@@ -32,6 +32,14 @@ use std::path::Path;
 #[non_exhaustive]
 #[repr(u8)]
 #[cfg_attr(feature = "typescript", wasm_bindgen::prelude::wasm_bindgen)]
+#[cfg_attr(
+    feature = "utoipa",
+    derive(utoipa::ToSchema),
+    schema(
+        description = "A short language identifier according to [ISO 639-1](https://en.wikipedia.org/wiki/ISO_639)",
+        examples("en", "de", "fr")
+    )
+)]
 pub enum Language {
     /// English language ([ISO 639-1](https://en.wikipedia.org/wiki/ISO_639): en)
     ///
@@ -50,6 +58,7 @@ pub enum Language {
     </svg>"##
         )
     )]
+    #[cfg_attr(feature = "utoipa", schema(rename = "en"))]
     English = 0,
 
     /// German language ([ISO 639-1](https://en.wikipedia.org/wiki/ISO_639): de)
@@ -67,6 +76,7 @@ pub enum Language {
 "##
         )
     )]
+    #[cfg_attr(feature = "utoipa", schema(rename = "de"))]
     German = 1,
 
     /// French language ([ISO 639-1](https://en.wikipedia.org/wiki/ISO_639): fr)
@@ -85,6 +95,7 @@ pub enum Language {
 "##
         )
     )]
+    #[cfg_attr(feature = "utoipa", schema(rename = "fr"))]
     French = 2,
 
     /// Romanian language ([ISO 639-1](https://en.wikipedia.org/wiki/ISO_639): ro)
@@ -105,6 +116,7 @@ pub enum Language {
 "##
         )
     )]
+    #[cfg_attr(feature = "utoipa", schema(rename = "ro"))]
     Romanian = 3,
 
     /// Arabic language ([ISO 639-1](https://en.wikipedia.org/wiki/ISO_639): ar)
@@ -124,6 +136,7 @@ pub enum Language {
 "##
         )
     )]
+    #[cfg_attr(feature = "utoipa", schema(rename = "ar"))]
     Arabic = 4,
 
     /// Bulgarian language ([ISO 639-1](https://en.wikipedia.org/wiki/ISO_639): bg)
@@ -140,6 +153,7 @@ pub enum Language {
 </svg>"##
         )
     )]
+    #[cfg_attr(feature = "utoipa", schema(rename = "bg"))]
     Bulgarian = 5,
 
     /// Russian language ([ISO 639-1](https://en.wikipedia.org/wiki/ISO_639): ru)
@@ -157,6 +171,7 @@ pub enum Language {
 </svg>"##
         )
     )]
+    #[cfg_attr(feature = "utoipa", schema(rename = "ru"))]
     Russian = 6,
 
     /// Finnish language ([ISO 639-1](https://en.wikipedia.org/wiki/ISO_639): fi)
@@ -173,6 +188,7 @@ pub enum Language {
 </svg>"##
         )
     )]
+    #[cfg_attr(feature = "utoipa", schema(rename = "fi"))]
     Finnish = 7,
 
     /// Turkish language ([ISO 639-1](https://en.wikipedia.org/wiki/ISO_639): tr)
@@ -194,6 +210,7 @@ pub enum Language {
 "##
         )
     )]
+    #[cfg_attr(feature = "utoipa", schema(rename = "tr"))]
     Turkish = 8,
 
     /// Slovenian language ([ISO 639-1](https://en.wikipedia.org/wiki/ISO_639): sl)
@@ -225,11 +242,12 @@ pub enum Language {
 "##
         )
     )]
+    #[cfg_attr(feature = "utoipa", schema(rename = "sl"))]
     Slovenian = 9,
 }
 
 impl TryFrom<u8> for Language {
-    type Error = ();
+    type Error = u8;
     fn try_from(value: u8) -> Result<Self, Self::Error> {
         Ok(match value {
             0 => Self::English,
@@ -242,7 +260,7 @@ impl TryFrom<u8> for Language {
             7 => Self::Finnish,
             8 => Self::Turkish,
             9 => Self::Slovenian,
-            _ => return Err(()),
+            _ => return Err(value),
         })
     }
 }

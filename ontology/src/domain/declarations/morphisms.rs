@@ -24,14 +24,21 @@ use crate::{
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Morphism {
     pub uri: SymbolUri,
     pub domain: ModuleUri,
     pub total: bool,
     pub elements: Box<[Assignment]>,
-    #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(skip))]
+    #[cfg_attr(
+        any(feature = "serde", feature = "serde-lite", feature = "utoipa"),
+        serde(skip)
+    )]
     pub elaboration: Elaboration,
-    #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+    #[cfg_attr(
+        any(feature = "serde", feature = "serde-lite", feature = "utoipa"),
+        serde(default)
+    )]
     pub source: SourceRange,
     //#[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
     //pub elaborated_from: Option<SymbolUri>,
@@ -348,6 +355,7 @@ impl Morphism {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Assignment {
     pub original: SymbolUri,
     pub morphism: SymbolUri,

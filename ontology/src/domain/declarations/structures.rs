@@ -21,6 +21,7 @@ use ftml_uris::{DomainUriRef, Id, ModuleUri, SymbolUri};
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct MathStructure {
     pub uri: SymbolUri,
     pub elements: Box<[StructureDeclaration]>,
@@ -121,6 +122,7 @@ impl HasDeclarations for MathStructure {
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
 #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(tag = "type"))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum StructureDeclaration {
     Import {
         uri: ModuleUri,
@@ -222,6 +224,7 @@ impl IsDeclaration for StructureDeclaration {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct StructureExtension {
     pub uri: SymbolUri,
     pub target: SymbolUri,

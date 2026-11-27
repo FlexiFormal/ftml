@@ -51,6 +51,8 @@ rdf = ["dep:oxrdf"]
 ## Hides interning global statics behind extern blocks for compatibility with
 ## dynamically loaded libraries
 api = ["interned"]
+## adds utoipa API schemata
+utoipa = ["dep:utoipa","dep:serde_json"]
 
 [package.metadata.docs.rs]
 all-features = true
@@ -108,3 +110,5 @@ tantivy = { workspace = true, optional = true }
 openmath = { workspace = true, optional = true }
 oxrdf = { workspace = true, optional = true }
 bytesize = { workspace = true, optional = true }
+utoipa = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }

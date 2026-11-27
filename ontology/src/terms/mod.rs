@@ -52,6 +52,7 @@ pub trait IsTerm: Clone + std::hash::Hash + PartialEq + Eq {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct TermContainer {
     parsed: Option<Term>,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
@@ -142,6 +143,7 @@ impl TermContainer {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum VarOrSym {
     Sym(SymbolUri),
     Var(Variable),
@@ -217,6 +219,7 @@ impl PartialEq for TermContainer {
 impl Eq for TermContainer {}
 
 #[derive(Default, Debug, Clone)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema),schema(value_type=Option<Term>))]
 pub(crate) struct MutableTerm(pub std::sync::Arc<parking_lot::Mutex<Option<Term>>>);
 impl From<Option<Term>> for MutableTerm {
     fn from(value: Option<Term>) -> Self {

@@ -214,6 +214,7 @@ impl RefTree for ModuleLike {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct ModuleData {
     pub uri: ModuleUri,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
@@ -234,7 +235,10 @@ impl ModuleData {
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
-pub struct Module(pub(crate) triomphe::Arc<ModuleData>);
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema),schema(value_type=ModuleData))]
+pub struct Module(
+    #[cfg_attr(feature = "utoipa", schema(inline))] pub(crate) triomphe::Arc<ModuleData>,
+);
 impl std::ops::Deref for Module {
     type Target = ModuleData;
     #[inline]
@@ -349,8 +353,10 @@ impl crate::Ftml for ModuleData {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct NestedModule {
     pub uri: SymbolUri,
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub declarations: Box<[Declaration]>,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
     pub source: SourceRange,

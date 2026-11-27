@@ -23,6 +23,7 @@ use crate::{
     derive(serde_lite::Serialize, serde_lite::Deserialize)
 )]
 #[cfg_attr(feature = "typescript", wasm_bindgen::prelude::wasm_bindgen)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Solutions(Box<[SolutionData]>);
 
 #[derive(Debug, Clone)]
@@ -36,6 +37,7 @@ pub struct Solutions(Box<[SolutionData]>);
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum SolutionData {
     Solution {
         html: Box<str>,
@@ -57,6 +59,7 @@ pub enum SolutionData {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum ChoiceBlockStyle {
     #[default]
     Block,
@@ -75,6 +78,7 @@ pub enum ChoiceBlockStyle {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct ChoiceBlock {
     pub multiple: bool,
     pub block_style: ChoiceBlockStyle,
@@ -96,6 +100,7 @@ pub struct ChoiceBlock {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Choice {
     pub correct: bool,
     pub verdict: Box<str>,
@@ -113,6 +118,7 @@ pub struct Choice {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct FillInSol {
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
     pub width: Option<f32>,
@@ -131,6 +137,7 @@ pub struct FillInSol {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum FillInSolOption {
     Exact {
         value: Box<str>,

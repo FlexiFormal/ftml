@@ -27,6 +27,15 @@ static NO_ARCHIVE_URI: std::sync::LazyLock<ArchiveUri> = std::sync::LazyLock::ne
         bincode::Encode
     )
 )]
+#[cfg_attr(
+    feature = "utoipa",
+    derive(utoipa::ToSchema),
+    schema(
+        description="A hierarchical identifier for an FTML archive",
+        value_type = String,
+        examples("FTML/examples","courses/FAU/AI/course","FTML/math")
+    )
+)]
 /// A hierarchical identifier for an FTML archive.
 ///
 /// [`ArchiveId`] represents a path-like identifier that can contain forward slashes
@@ -145,7 +154,6 @@ impl ArchiveId {
     /// assert_eq!(reversed, vec!["archive", "project", "org"]);
     /// ```
     #[inline]
-    #[must_use]
     pub fn steps(&self) -> impl DoubleEndedIterator<Item = &str> {
         self.0.segmented::<'/'>()
     }
@@ -263,6 +271,42 @@ pub struct ArchiveUri {
 crate::ts!(ArchiveUri = TS2);
 crate::debugdisplay!(ArchiveUri);
 impl crate::sealed::Sealed for ArchiveUri {}
+#[cfg(feature = "utoipa")]
+impl utoipa::ToSchema for ArchiveUri {
+    fn name() -> std::borrow::Cow<'static, str> {
+        std::borrow::Cow::Borrowed("ArchiveUri")
+    }
+    fn schemas(
+        _: &mut Vec<(
+            String,
+            utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>,
+        )>,
+    ) {
+    }
+}
+#[cfg(feature = "utoipa")]
+impl utoipa::__dev::ComposeSchema for ArchiveUri {
+    fn compose(
+        _: Vec<utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>>,
+    ) -> utoipa::openapi::RefOr<utoipa::openapi::schema::Schema> {
+        utoipa::openapi::ObjectBuilder::new()
+            .schema_type(
+                utoipa::openapi::schema::SchemaType::new(
+                    utoipa::openapi::schema::Type::String,
+                ),
+            )
+            .description(
+                Some("A URI that identifies a specific archive within an FTML system; of the form [`BaseUri`](#ftml/models/BaseUri)`?a=`[`ArchiveId`](#ftml/models/ArchiveId)"),
+            )
+            .examples([
+                ::serde_json::Value::String("http://mathhub.info?a=FTML/examples".to_string()),
+                ::serde_json::Value::String("http://mathhub.info?a=FTML/math".to_string()),
+                ::serde_json::Value::String("http://mathhub.info?a=courses/FAU/AI/course".to_string()),
+                ::serde_json::Value::String("http://test.en?a=My/Archive".to_string()),
+            ])
+            .into()
+    }
+}
 
 impl ArchiveUri {
     pub(crate) const SEPARATOR: char = 'a';

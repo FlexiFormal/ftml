@@ -45,6 +45,13 @@ crate::utils::macros::intern!(NAMES = NameStore:NonEmptyStr @ crate::utils::inte
         bincode::Encode
     )
 )]
+#[cfg_attr(
+    feature = "utoipa",
+    derive(utoipa::ToSchema),
+    schema(
+        description="A hierarchical (slash-separated) name used in FTML URIs",
+        value_type = String, examples("math/algebra","my-document/definition","some_name/def:first"))
+)]
 pub struct UriName(pub(crate) NonEmptyStr<NameStore>);
 crate::ts!(UriName);
 crate::debugdisplay!(UriName);
@@ -131,7 +138,6 @@ impl UriName {
     /// assert_eq!(reversed, vec!["groups", "algebra", "math"]);
     /// ```
     #[inline]
-    #[must_use]
     pub fn steps(&self) -> impl DoubleEndedIterator<Item = &str> {
         self.0.segmented::<'/'>()
     }
@@ -259,6 +265,42 @@ pub struct ModuleUri {
 crate::ts!(ModuleUri);
 crate::debugdisplay!(ModuleUri);
 impl crate::sealed::Sealed for ModuleUri {}
+
+#[cfg(feature = "utoipa")]
+impl utoipa::ToSchema for ModuleUri {
+    fn name() -> std::borrow::Cow<'static, str> {
+        std::borrow::Cow::Borrowed("ModuleUri")
+    }
+    fn schemas(
+        _: &mut Vec<(
+            String,
+            utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>,
+        )>,
+    ) {
+    }
+}
+#[cfg(feature = "utoipa")]
+impl utoipa::__dev::ComposeSchema for ModuleUri {
+    fn compose(
+        _: Vec<utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>>,
+    ) -> utoipa::openapi::RefOr<utoipa::openapi::schema::Schema> {
+        utoipa::openapi::ObjectBuilder::new()
+            .schema_type(
+                utoipa::openapi::schema::SchemaType::new(
+                    utoipa::openapi::schema::Type::String,
+                ),
+            )
+            .description(
+                Some("A URI that identifies a specific module within an FTML archive; of the form [`BaseUri`](#ftml/models/BaseUri)`?a=`[`ArchiveId`](#ftml/models/ArchiveId)[`&p=`[`UriPath`](#ftml/models/UriPath)]`&m=`[`UriName`](#ftml/models/UriName)"),
+            )
+            .examples([
+                ::serde_json::Value::String("https://mathhub.info/?a=FTML/examples&m=fuzzyset".to_string()),
+                ::serde_json::Value::String("http://mathhub.info?a=FTML/math&p=sets&m=set".to_string()),
+                ::serde_json::Value::String("http://example.com?a=math&m=algebra/groups".to_string()),
+            ])
+            .into()
+    }
+}
 
 impl std::fmt::Display for ModuleUri {
     #[inline]

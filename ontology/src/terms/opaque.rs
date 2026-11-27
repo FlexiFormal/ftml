@@ -9,8 +9,10 @@
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum AnyOpaque {
     Term(u32),
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     Node(OpaqueNode),
     Text(Box<str>),
 }
@@ -26,6 +28,7 @@ pub enum AnyOpaque {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct OpaqueNode {
     pub tag: ftml_uris::Id,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]

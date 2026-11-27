@@ -31,6 +31,13 @@ const TS_CUSTOM: &str = "export type Id = string;";
         bincode::Encode
     )
 )]
+#[cfg_attr(
+    feature = "utoipa",
+    derive(utoipa::ToSchema),
+    schema(
+        description = "An arbitrary Identifier",
+        value_type = String, examples("math","my-document","some/name"))
+)]
 pub struct Id(IdStr);
 impl Id {
     /// Creates a new [`Id`] from a string.

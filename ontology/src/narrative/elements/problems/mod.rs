@@ -25,10 +25,12 @@ pub use solutions::*;
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Problem {
     pub uri: DocumentElementUri,
     pub range: DocumentRange,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+    #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub children: Box<[DocumentElement]>,
     pub data: Box<ProblemData>,
 }
@@ -44,6 +46,7 @@ pub struct Problem {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct ProblemData {
     pub sub_problem: bool,
     pub autogradable: bool,
@@ -56,9 +59,11 @@ pub struct ProblemData {
     pub gnotes: Box<[DataRef<GradingNote>]>,
     #[cfg_attr(feature = "typescript", tsify(type = "DataRef[]"))]
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+    #[cfg_attr(feature = "utoipa", schema(value_type=Vec<DataRef<String>>))]
     pub hints: Box<[DataRef<Box<str>>]>,
     #[cfg_attr(feature = "typescript", tsify(type = "DataRef[]"))]
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
+    #[cfg_attr(feature = "utoipa", schema(value_type=Vec<DataRef<String>>))]
     pub notes: Box<[DataRef<Box<str>>]>,
     pub title: Option<Box<str>>,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
@@ -182,6 +187,7 @@ impl std::hash::Hash for Problem {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct GradingNote {
     pub html: Box<str>,
     #[cfg_attr(any(feature = "serde", feature = "serde-lite"), serde(default))]
@@ -199,6 +205,7 @@ pub struct GradingNote {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct AnswerClass {
     pub id: Id,
     pub feedback: Box<str>,
@@ -234,6 +241,7 @@ impl std::hash::Hash for AnswerClass {
     any(feature = "serde", feature = "serde-lite"),
     serde(tag = "type", content = "value")
 )]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum AnswerKind {
     Class(f32),
     Trait(f32),
@@ -279,6 +287,7 @@ impl std::str::FromStr for AnswerKind {
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum CognitiveDimension {
     Remember,
     Understand,

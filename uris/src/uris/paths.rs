@@ -41,6 +41,15 @@ crate::utils::macros::intern!(PATHS = PathStore:NonEmptyStr @ crate::utils::inte
         bincode::Encode
     )
 )]
+#[cfg_attr(
+    feature = "utoipa",
+    derive(utoipa::ToSchema),
+    schema(
+        description="A path within an FTML archive.",
+        value_type = String,
+        examples("mod","folder/subfolder","course/intro/prerequisites")
+    )
+)]
 pub struct UriPath(pub(crate) NonEmptyStr<PathStore>);
 crate::ts!(UriPath);
 crate::debugdisplay!(UriPath);
@@ -96,7 +105,6 @@ impl UriPath {
     /// assert_eq!(reversed, vec!["groups", "algebra", "math"]);
     /// ```
     #[inline]
-    #[must_use]
     pub fn steps(&self) -> impl DoubleEndedIterator<Item = &str> {
         self.0.segmented::<'/'>()
     }
@@ -182,6 +190,41 @@ pub struct PathUri {
 crate::ts!(PathUri);
 crate::debugdisplay!(PathUri);
 impl crate::sealed::Sealed for PathUri {}
+#[cfg(feature = "utoipa")]
+impl utoipa::ToSchema for PathUri {
+    fn name() -> std::borrow::Cow<'static, str> {
+        std::borrow::Cow::Borrowed("PathUri")
+    }
+    fn schemas(
+        _: &mut Vec<(
+            String,
+            utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>,
+        )>,
+    ) {
+    }
+}
+#[cfg(feature = "utoipa")]
+impl utoipa::__dev::ComposeSchema for PathUri {
+    fn compose(
+        _: Vec<utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>>,
+    ) -> utoipa::openapi::RefOr<utoipa::openapi::schema::Schema> {
+        utoipa::openapi::ObjectBuilder::new()
+            .schema_type(
+                utoipa::openapi::schema::SchemaType::new(
+                    utoipa::openapi::schema::Type::String,
+                ),
+            )
+            .description(
+                Some("A  URI that identifies a location within an FTML archive; of the form [`BaseUri`](#ftml/models/BaseUri)`?a=`[`ArchiveId`](#ftml/models/ArchiveId)[`&p=`[`UriPath`](#ftml/models/UriPath)]"),
+            )
+            .examples([
+                ::serde_json::Value::String("http://mathhub.info?a=FTML/math&p=sets".to_string()),
+                ::serde_json::Value::String("http://mathhub.info?a=FTML/examples".to_string()),
+                ::serde_json::Value::String("http://mathhub.info?a=FTML/math&p=propositions".to_string()),
+            ])
+            .into()
+    }
+}
 
 impl PathUri {
     pub(crate) const SEPARATOR: char = 'p';

@@ -31,6 +31,8 @@ pub async fn measure_async<R, F: Future<Output = R>>(f: impl FnOnce() -> F) -> (
 )]
 #[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
 #[cfg_attr(feature = "typescript", tsify(into_wasm_abi, from_wasm_abi))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema),schema(value_type=u64, minimum=1))]
+/// A timestamp encoded as milliseconds since Unix time
 pub struct Timestamp(#[cfg_attr(feature = "typescript", tsify(type = "number"))] pub NonZeroU64);
 
 trait AsU64 {

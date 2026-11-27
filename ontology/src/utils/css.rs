@@ -10,10 +10,23 @@
     feature = "serde-lite",
     derive(serde_lite::Serialize, serde_lite::Deserialize)
 )]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
+/// A CSS rule
 pub enum Css {
+    /// The URL for an external CSS stylesheet (i.e. `<link rel="stylesheet" href="...">`)
+    #[cfg_attr(feature = "utoipa", schema(title = "Link"))]
     Link(Box<str>),
+    /// Any arbitrary CSS chunk to be inserted directly in a `<style>`-node
+    #[cfg_attr(feature = "utoipa", schema(title = "Inline"))]
     Inline(Box<str>),
-    Class { name: Box<str>, css: Box<str> },
+    /// A class declaration of the form `.name { css }`
+    #[cfg_attr(feature = "utoipa", schema(title = "Class"))]
+    Class {
+        /// The name of the class
+        name: Box<str>,
+        /// The actual CSS rules for the class
+        css: Box<str>,
+    },
 }
 impl PartialOrd for Css {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {

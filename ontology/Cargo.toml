@@ -47,6 +47,8 @@ css_normalize = ["dep:lightningcss"]
 deepsize = ["dep:deepsize", "dep:bytesize"]
 ## Tokio async read/write
 tokio = ["dep:tokio"]
+## adds utoipa API schemata
+utoipa = ["dep:utoipa","dep:serde_json","ftml-uris/utoipa"]
 
 [package.metadata.docs.rs]
 all-features = true
@@ -116,3 +118,6 @@ arrayvec = { workspace = true, optional = true }
 lightningcss = { workspace = true, optional = true }
 deepsize = { workspace = true, optional = true }
 bytesize = { workspace = true, optional = true }
+
+utoipa = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }

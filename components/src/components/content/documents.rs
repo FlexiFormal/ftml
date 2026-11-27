@@ -29,7 +29,10 @@ impl super::FtmlViewable for Document {
             }
         });
         let knd = match &self.kind {
-            DocumentKind::Article | DocumentKind::Fragment => ().into_any(),
+            DocumentKind::Article
+            | DocumentKind::Fragment
+            | DocumentKind::Book
+            | DocumentKind::Section => ().into_any(),
             DocumentKind::Exam {
                 date,
                 course,
