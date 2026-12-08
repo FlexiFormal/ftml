@@ -92,12 +92,17 @@ impl PartialEq<str> for BaseUri {
     #[inline]
     fn eq(&self, other: &str) -> bool {
         other.strip_prefix("https://").map_or_else(
-            || self.0.as_str().eq_ignore_ascii_case(other),
+            || {
+                self.0
+                    .as_str()
+                    .trim_end_matches('/')
+                    .eq_ignore_ascii_case(other.trim_end_matches('/'))
+            },
             |other_r| {
-                let slf_str = self.0.as_str();
-                slf_str
-                    .strip_prefix("http://")
-                    .is_some_and(|self_r| self_r.eq_ignore_ascii_case(other_r))
+                let slf_str = self.0.as_str().trim_end_matches('/');
+                slf_str.strip_prefix("http://").is_some_and(|self_r| {
+                    self_r.eq_ignore_ascii_case(other_r.trim_end_matches('/'))
+                })
             },
         )
     }

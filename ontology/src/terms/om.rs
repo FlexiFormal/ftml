@@ -5,12 +5,19 @@ use crate::terms::{ApplicationTerm, BindingTerm, VarOrSym};
 use super::Variable;
 use super::{Argument, BoundArgument, Term};
 use ftml_uris::{
-    DocumentElementUri, Id, Language, ModuleUri, PathUri, SimpleUriName, SymbolUri, UriName,
+    DocumentElementUri, Id, IsDomainUri, Language, ModuleUri, PathUri, SimpleUriName, SymbolUri,
+    UriName, UriWithPath,
 };
 use openmath::ser::{AsOMS, Omv};
 use openmath::{OM, OMMaybeForeign, OMSerializable};
 use std::hint::unreachable_unchecked;
 use std::str::FromStr;
+
+macro_rules! TODO {
+    () => {
+        todo!()
+    }; //() => { TODO };
+}
 
 macro_rules! uri {
     ($(  $name:ident  $(  : $t:ty := $l:literal)?   $( = $lb:literal )?  ),* $(,)?) => {
@@ -55,7 +62,7 @@ impl openmath::ser::OMSerializable for Term {
             }
             Self::Application(a) => a.presentation.as_ref(), //do_presentation(serializer, a.presentation.as_ref(), self),
             Self::Bound(a) => a.presentation.as_ref(), //do_presentation(serializer, a.presentation.as_ref(), self),
-            _ => todo!(),
+            _ => TODO!(),
         };
         if let Some(VarOrSym::Sym(uri)) = presentation {
             serializer.omattr(
@@ -93,7 +100,7 @@ impl openmath::ser::OMSerializable for NoPres<'_> {
                 }),
             ),
             Term::Bound(b) => binding_term(b, serializer),
-            _ => todo!(),
+            _ => TODO!(),
         }
     }
 }
@@ -208,7 +215,7 @@ fn binding_term<'s, S: openmath::ser::OMSerializer<'s>>(
     let Some(BoundArgument::Simple(bd)) = b.arguments.last() else {
         return Err(openmath::ser::Error::custom("Malformed binding term"));
     };
-    todo!()
+    TODO!()
     /*
     serializer.omattr(
         std::iter::once((&*IS_BOUND_APP, len)),
@@ -271,6 +278,7 @@ impl<H: OMSerializable> openmath::ser::OMSerializable for Binder<'_, H> {
 
 // -----------------------------------------------------------------------------------------
 
+#[derive(Debug)]
 pub enum IntermediateTerm {
     Term(Term),
     Element(DocumentElementUri),
@@ -297,7 +305,7 @@ impl IntermediateTerm {
         match om {
             OM::OMS { cd, name, .. } => {
                 let path: PathUri = cd_base.parse()?;
-                if let Some((d, l)) = cd.split_once("&l=") {
+                if let Some((d, l)) = cd.split_once("&l=").or_else(|| cd.split_once("&amp;l=")) {
                     let elem =
                         path & (
                             SimpleUriName::from_str(d)?,
@@ -371,6 +379,8 @@ impl Attrs {
         let mut ret = Self::default();
 
         for a in std::mem::take(om.attrs_mut()) {
+            //println!("attribute {a:?}\nin cd_base: {cd_base}");
+
             if PRESENTATION.is_om_attr(&a, cd_base).is_some() {
                 match a.value {
                     OMMaybeForeign::OM(IntermediateTerm::Term(Term::Var { variable, .. })) => {
@@ -514,5 +524,71 @@ impl openmath::ser::BindVar for Var<'_> {
                 .into_iter(),
             ),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use ftml_uris::{DocumentElementUri, Id, ModuleUri, SymbolUri};
+    use openmath::{OMDeserializable, OMSerializable};
+
+    use crate::terms::{ApplicationTerm, Argument, MaybeSequence, Term, Variable};
+
+    macro_rules! lz {
+        ($name:ident : $t:ty = $e:expr) => {
+            static $name: std::sync::LazyLock<$t> = std::sync::LazyLock::new(|| $e);
+        };
+        (! $name:ident : $t:ty = $e:expr ) => {
+            static $name: std::sync::LazyLock<$t> = std::sync::LazyLock::new(|| $e.expect("valid"));
+        };
+    }
+
+    lz!(! VAR_REF_X : DocumentElementUri = "https://test.org?a=narf/zort&d=module&l=en&e=x".parse());
+    lz!(! VAR_X : Id = "x".parse());
+    lz!(! VAR_Y : Id = "y".parse());
+    lz!(! ID : Id = "id".parse());
+
+    lz!(! SYM_A : SymbolUri = "https://test.org?a=narf/zort&m=module&s=symbol".parse());
+    lz!(! PRES : SymbolUri = "https://test.org?a=narf/zort&m=module&s=presentation".parse());
+
+    lz!(OMS_A:Term = Term::Symbol { uri: SYM_A.clone(), presentation: None });
+    lz!(OMS_B:Term = Term::Symbol {uri:SYM_A.clone(), presentation: Some(PRES.clone().into())});
+    lz!(OMV_REF_A:Term = Term::Var { variable: Variable::Ref { declaration: VAR_REF_X.clone(), is_sequence: Some(true) }, presentation: None });
+    lz!(OMV_NOT_B:Term = Term::Var { variable: Variable::Name { name: VAR_Y.clone(), notated: Some(ID.clone()) }, presentation: Some(PRES.clone().into())});
+
+    lz!(OMV_X:Term = Term::Var { variable: Variable::Name { name: VAR_X.clone(), notated: None }, presentation: None});
+    lz!(OMV_Y:Term = Term::Var { variable: Variable::Name { name: VAR_Y.clone(), notated: None }, presentation: None});
+
+    lz!(OMA_A: Term = Term::Application(ApplicationTerm::new(OMS_A.clone(), Box::new([
+        Argument::Simple(OMS_B.clone()),
+        Argument::Sequence(MaybeSequence::One(OMV_REF_A.clone())),
+        Argument::Sequence(MaybeSequence::Seq(Box::new([OMV_X.clone(),OMV_Y.clone()])))
+    ]), None)));
+
+    macro_rules! check {
+        ($e:expr) => {
+            println!("{}", $e.xml(true));
+            assert_eq!(
+                Term::from_openmath_xml(&$e.xml(true).to_string()).expect("parses"),
+                *$e
+            )
+        };
+    }
+
+    #[test]
+    fn oms() {
+        check!(OMS_A);
+        check!(OMS_B);
+    }
+
+    #[test]
+    fn omv() {
+        check!(OMV_REF_A);
+        check!(OMV_NOT_B);
+    }
+
+    #[test]
+    fn oma() {
+        check!(OMA_A);
     }
 }
