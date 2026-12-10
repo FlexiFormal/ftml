@@ -79,6 +79,32 @@ pub struct ComponentVar {
     #[cfg_attr(feature = "utoipa", schema(no_recursion))]
     pub df: Option<Term>,
 }
+impl ComponentVar {
+    pub fn debug_short(&self) -> impl std::fmt::Debug {
+        struct Debug<'s>(&'s ComponentVar);
+        impl std::fmt::Debug for Debug<'_> {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                match &self.0.var {
+                    Variable::Name { name, .. } => name.fmt(f)?,
+                    Variable::Ref { declaration, .. } => {
+                        f.write_str("..")?;
+                        declaration.name.last().fmt(f)?;
+                    }
+                }
+                if let Some(t) = self.0.tp.as_ref() {
+                    f.write_str("  : ")?;
+                    t.debug_short().fmt(f)?;
+                }
+                if let Some(t) = self.0.df.as_ref() {
+                    f.write_str("  := ")?;
+                    t.debug_short().fmt(f)?;
+                }
+                Ok(())
+            }
+        }
+        Debug(self)
+    }
+}
 
 #[cfg(not(feature = "serde-lite"))]
 #[derive(Debug, Clone, Hash, PartialEq, Eq)]

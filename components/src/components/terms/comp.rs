@@ -17,7 +17,9 @@ use crate::{
 pub const fn comp_class(is_hovered: bool, is_var: bool, style: HighlightStyle) -> &'static str {
     use HighlightStyle as HL;
     match (is_hovered, is_var, style) {
+        (false, true, HL::Subtle) => "ftml-var-comp-subtle",
         (false, true, _) => "ftml-var-comp",
+        (true, true, HL::Subtle) => "ftml-var-comp-subtle ftml-comp-hover",
         (true, true, _) => "ftml-var-comp ftml-comp-hover",
         (false, false, HL::Colored | HL::None) => "ftml-comp",
         (false, false, HL::Subtle) => "ftml-comp-subtle",
