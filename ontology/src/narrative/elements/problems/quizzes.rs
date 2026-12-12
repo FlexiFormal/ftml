@@ -167,6 +167,9 @@ mod document_quiz_impl {
                         for (u, s) in ret.solutions {
                             quiz.solutions.insert(u, s);
                         }
+                        for (uri, ac) in ret.answer_classes {
+                            quiz.answer_classes.insert(uri, ac);
+                        }
                     }
                     DocumentElementRef::Section(sect) => {
                         if let Some(title) = &sect.title {

@@ -80,6 +80,7 @@ pub struct ComponentVar {
     pub df: Option<Term>,
 }
 impl ComponentVar {
+    #[must_use]
     pub fn debug_short(&self) -> impl std::fmt::Debug {
         struct Debug<'s>(&'s ComponentVar);
         impl std::fmt::Debug for Debug<'_> {
